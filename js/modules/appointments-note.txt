@@ -1,0 +1,3 @@
+Appointments use the generic module engine in registry.js.
+The double-booking rule is enforced in data.js (hasSlotConflict) on create and update,
+so it cannot be bypassed from any screen. Cancelled and No Show bookings free the slot.
