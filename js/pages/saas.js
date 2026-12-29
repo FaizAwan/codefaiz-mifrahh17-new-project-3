@@ -16,8 +16,15 @@
   function setSession(s) { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); }
   function clearSession() { localStorage.removeItem(SESSION_KEY); }
 
+  function miniHeader(rightHtml) {
+    return '<header class="site-header"><div class="inner">' +
+      '<a href="#/home" class="brand-link">CareFlow</a>' +
+      '<span class="spacer"></span>' + (rightHtml || "") +
+      "</div></header>";
+  }
+
   function pricing() {
-    return '<header class="site-header"><div class="inner"><a href="#/home" style="font-family:var(--font-head);font-weight:700;color:var(--c-primary-dark);text-decoration:none">CareFlow</a><span class="spacer"></span><a class="btn btn-outline btn-sm" href="#/login">Log in</a></div></header>' +
+    return miniHeader('<a class="btn btn-outline btn-sm" href="#/login">Log in</a>') +
       '<main id="main"><section class="section"><h1>Pricing</h1><p>One plan, simple to understand. This is a demo of how billing could look.</p>' +
       '<div class="grid cols-2"><div class="card"><h2>Clinic plan</h2>' +
       '<div class="price">PKR ' + PLAN_PRICE.toLocaleString("en-PK") + ' <span style="font-size:1rem;color:var(--c-muted)">/ month</span></div>' +
@@ -94,12 +101,20 @@
 
   function tenantDashboard() {
     var s = session() || { name: "Guest", role: "receptionist", clinic: "CareFlow Clinic" };
-    var rows = [["Patients", global.CareFlowData.list("patients").length], ["Doctors", global.CareFlowData.list("doctors").length], ["Appointments", global.CareFlowData.list("appointments").length]];
-    return '<header class="site-header"><div class="inner"><a href="#/home" style="font-family:var(--font-head);font-weight:700;color:var(--c-primary-dark);text-decoration:none">CareFlow</a><span class="spacer"></span>' +
-      '<span class="note">' + U.esc(s.name) + " (" + U.esc(s.role) + ")</span> <a class='btn btn-outline btn-sm' href='#/home' data-logout>Log out</a></div></header>' +
+    var rows = [
+      ["Patients", global.CareFlowData.list("patients").length],
+      ["Doctors", global.CareFlowData.list("doctors").length],
+      ["Appointments", global.CareFlowData.list("appointments").length]
+    ];
+    return miniHeader(
+      '<span class="note">' + U.esc(s.name) + " (" + U.esc(s.role) + ")</span> " +
+      '<a class="btn btn-outline btn-sm" href="#/home" data-logout>Log out</a>'
+    ) +
       '<main id="main" class="content"><h1>' + U.esc(s.clinic || "Clinic") + " dashboard</h1>" +
       '<p class="note">Plan: Clinic plan, PKR 6,000 / month (demo). Open the clinic app to manage data.</p>' +
-      '<div class="grid cols-3">' + rows.map(function (r) { return '<div class="card stat"><div class="label">' + r[0] + '</div><div class="value">' + r[1] + "</div></div>"; }).join("") + "</div>" +
+      '<div class="grid cols-3">' + rows.map(function (r) {
+        return '<div class="card stat"><div class="label">' + r[0] + '</div><div class="value">' + r[1] + "</div></div>";
+      }).join("") + "</div>" +
       '<div class="card"><h2>Open the clinic app</h2><p>The full management screens are in the staff app.</p><a class="btn" href="#/app">Open clinic app</a></div></main>';
   }
 
@@ -115,12 +130,16 @@
     var subs = [
       { tenant: "CareFlow Clinic (demo)", start: "2025-01-01", status: "Active", amount: 6000 }
     ];
-    return '<header class="site-header"><div class="inner"><a href="#/home" style="font-family:var(--font-head);font-weight:700;color:var(--c-primary-dark);text-decoration:none">CareFlow</a><span class="spacer"></span><a class="btn btn-outline btn-sm" href="#/home" data-logout>Log out</a></div></header>' +
+    return miniHeader('<a class="btn btn-outline btn-sm" href="#/home" data-logout>Log out</a>') +
       '<main id="main" class="content"><h1>Super admin panel</h1>' +
       '<div class="card"><h2>Tenants</h2><div class="table-wrap"><table><thead><tr><th>Name</th><th>Plan</th><th>Status</th></tr></thead><tbody>' +
-      tenants.map(function (t) { return "<tr><td>" + U.esc(t.name) + "</td><td>" + U.esc(t.plan) + "</td><td>" + U.badge(t.status) + "</td></tr>"; }).join("") +
+      tenants.map(function (t) {
+        return "<tr><td>" + U.esc(t.name) + "</td><td>" + U.esc(t.plan) + "</td><td>" + U.badge(t.status) + "</td></tr>";
+      }).join("") +
       '</tbody></table></div></div><div class="card"><h2>Subscriptions</h2><div class="table-wrap"><table><thead><tr><th>Tenant</th><th>Since</th><th>Status</th><th>Amount</th></tr></thead><tbody>' +
-      subs.map(function (t) { return "<tr><td>" + U.esc(t.tenant) + "</td><td>" + U.fmtDate(t.start) + "</td><td>" + U.badge(t.status) + "</td><td>" + U.money(t.amount) + "</td></tr>"; }).join("") +
+      subs.map(function (t) {
+        return "<tr><td>" + U.esc(t.tenant) + "</td><td>" + U.fmtDate(t.start) + "</td><td>" + U.badge(t.status) + "</td><td>" + U.money(t.amount) + "</td></tr>";
+      }).join("") +
       '</tbody></table></div><p class="note">Subscription records are never erased. Use Cancel or Reverse with a reason in production builds.</p></div>' +
       '<div class="card"><h2>Contact messages</h2>' + contactList() + "</div></main>";
   }
@@ -129,7 +148,9 @@
     var msgs = global.CareFlowLocal.listContacts();
     if (!msgs.length) return '<p class="note">No messages yet. Messages from the Contact Us page appear here.</p>';
     return '<div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Message</th><th>Date</th></tr></thead><tbody>' +
-      msgs.map(function (m) { return "<tr><td>" + U.esc(m.name) + "</td><td>" + U.esc(m.email) + "</td><td>" + U.esc(m.message) + "</td><td>" + U.fmtDate(m.at) + "</td></tr>"; }).join("") +
+      msgs.map(function (m) {
+        return "<tr><td>" + U.esc(m.name) + "</td><td>" + U.esc(m.email) + "</td><td>" + U.esc(m.message) + "</td><td>" + U.fmtDate(m.at) + "</td></tr>";
+      }).join("") +
       "</tbody></table></div>";
   }
 
@@ -140,7 +161,9 @@
       if (name === "signup") bindSignup();
       if (name === "login") bindLogin();
       if (name === "tenant" || name === "admin") {
-        document.querySelectorAll("[data-logout]").forEach(function (a) { a.addEventListener("click", function () { clearSession(); }); });
+        document.querySelectorAll("[data-logout]").forEach(function (a) {
+          a.addEventListener("click", function () { clearSession(); });
+        });
       }
     },
     session: session, clearSession: clearSession
@@ -148,7 +171,9 @@
 
   // Small local store for contact messages (kept separate from clinic data)
   global.CareFlowLocal = {
-    listContacts: function () { try { return JSON.parse(localStorage.getItem("careflow_contacts") || "[]"); } catch (e) { return []; } },
+    listContacts: function () {
+      try { return JSON.parse(localStorage.getItem("careflow_contacts") || "[]"); } catch (e) { return []; }
+    },
     addContact: function (m) {
       var all = this.listContacts();
       all.unshift({ name: m.name, email: m.email, message: m.message, at: new Date().toISOString() });
